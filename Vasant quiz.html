@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Vasant Masala Personality Quiz</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary: #C53030;
+      --turmeric: #F2A500;
+      --cumin: #D29922;
+      --dhania: #2F8F4E;
+      --text-dark: #1a202c;
+      --text-medium: #4a5568;
+      --text-light: #718096;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(180deg, #fff7ed 0%, #fff2e0 60%, #fffaf6 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      transition: background 600ms ease;
+    }
+
+    body.result-bg-mirchi {
+      background: linear-gradient(180deg, #fff0ed, #ffd6d1);
+    }
+
+    body.result-bg-jeera {
+      background: linear-gradient(180deg, #fff7e6, #ffefcc);
+    }
+
+    body.result-bg-haldi {
+      background: linear-gradient(180deg, #fff8d9, #ffeeb0);
+    }
+
+    body.result-bg-dhaniya {
+      background: linear-gradient(180deg, #f3fff3, #e0ffea);
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      opacity: 0;
+      transform: translateY(12px);
+      animation: appEntry 420ms cubic-bezier(.16,.8,.25,1) forwards;
+      animation-delay: 100ms;
+    }
+
+    @keyframes appEntry {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .brand {
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+
+    .title {
+      font-size: clamp(1.5rem, 5vw, 2rem);
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: 0.5rem;
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      font-size: 0.9375rem;
+      color: var(--text-medium);
+    }
+
+    .quiz-card {
+      background: white;
+      border-radius: 20px;
+      padding: 2rem 1.5rem;
+      box-shadow: 0 10px 40px rgba(15, 23, 42, 0.08);
+    }
+
+    .progress-section {
+      margin-bottom: 2rem;
+    }
+
+    .progress-text {
+      font-size: 0.875rem;
+      color: var(--text-medium);
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      background: #f1f5f9;
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary) 0%, #e53e3e 100%);
+      border-radius: 10px;
+      transition: width 420ms cubic-bezier(.16,.8,.25,1);
+      position: relative;
+    }
+
+    .progress-fill::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);
+    }
+
+    .progress-fill.animating::after {
+      animation: shimmer 700ms ease-out;
+    }
+
+    @keyframes shimmer {
+      to { left: 100%; }
+    }
+
+    .question-container {
+      min-height: 380px;
+      position: relative;
+    }
+
+    .question-content {
+      transition: opacity 320ms ease, transform 320ms ease;
+    }
+
+    .question-content.slide-out-left {
+      opacity: 0;
+      transform: translateX(-12px);
+    }
+
+    .question-content.slide-out-right {
+      opacity: 0;
+      transform: translateX(12px);
+    }
+
+    .question-content.slide-in-left {
+      animation: slideInLeft 320ms ease forwards;
+    }
+
+    .question-content.slide-in-right {
+      animation: slideInRight 320ms ease forwards;
+    }
+
+    @keyframes slideInLeft {
+      from {
+        opacity: 0;
+        transform: translateX(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes slideInRight {
+      from {
+        opacity: 0;
+        transform: translateX(-12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .question-label {
+      font-size: 0.8125rem;
+      color: var(--primary);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 0.75rem;
+    }
+
+    .question-text {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      line-height: 1.4;
+      margin-bottom: 1.5rem;
+      min-height: 60px;
+    }
+
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0.875rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .option-btn {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 1rem 1.125rem;
+      cursor: pointer;
+      transition: all 180ms cubic-bezier(.16,.8,.25,1);
+      display: flex;
+      align-items: center;
+      text-align: left;
+      font-family: inherit;
+      font-size: 1rem;
+      color: var(--text-dark);
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .option-btn:hover {
+      border-color: #cbd5e0;
+      background: #f1f5f9;
+      transform: scale(1.02);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+
+    .option-btn:focus {
+      outline: 3px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .option-btn.selected {
+      background: #fff5f5;
+      border-color: var(--primary);
+      box-shadow: 0 6px 18px rgba(197,48,48,0.16);
+      transform: scale(1.02);
+    }
+
+    .option-btn.selected::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--primary);
+      opacity: 0;
+      animation: ripple 420ms ease-out;
+    }
+
+    @keyframes ripple {
+      0% { opacity: 0.12; transform: scale(0.8); }
+      100% { opacity: 0; transform: scale(1.2); }
+    }
+
+    .option-letter {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      background: white;
+      border: 2px solid #cbd5e0;
+      border-radius: 50%;
+      font-weight: 700;
+      color: var(--text-medium);
+      margin-right: 0.875rem;
+      font-size: 0.875rem;
+      flex-shrink: 0;
+      transition: all 180ms ease;
+      position: relative;
+    }
+
+    .option-btn.selected .option-letter {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: white;
+    }
+
+    .option-btn.selected .option-letter::after {
+      content: '✓';
+      position: absolute;
+      animation: checkmark 320ms cubic-bezier(.68,-0.55,.27,1.55);
+    }
+
+    @keyframes checkmark {
+      from {
+        transform: scale(0) rotate(-45deg);
+        opacity: 0;
+      }
+      to {
+        transform: scale(1) rotate(0);
+        opacity: 1;
+      }
+    }
+
+    .option-text {
+      font-weight: 500;
+      line-height: 1.4;
+      flex: 1;
+    }
+
+    .navigation {
+      display: flex;
+      gap: 0.875rem;
+    }
+
+    .nav-btn {
+      flex: 1;
+      padding: 1rem;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 200ms cubic-bezier(.16,.8,.25,1);
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      box-shadow: 0 4px 12px rgba(197, 48, 48, 0.2);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #9b2c2c;
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(197, 48, 48, 0.3);
+    }
+
+    .btn-primary:disabled {
+      background: #cbd5e0;
+      cursor: not-allowed;
+      box-shadow: none;
+      color: #a0aec0;
+    }
+
+    .btn-secondary {
+      background: #f1f5f9;
+      color: var(--text-medium);
+    }
+
+    .btn-secondary:hover {
+      background: #e2e8f0;
+      transform: translateY(-2px);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .result-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(26, 32, 44, 0.7);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 1rem;
+      opacity: 0;
+      animation: fadeIn 400ms ease forwards;
+    }
+
+    @keyframes fadeIn {
+      to { opacity: 1; }
+    }
+
+    .result-card {
+      background: white;
+      border-radius: 24px;
+      padding: 2.5rem 2rem;
+      max-width: 440px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      position: relative;
+      opacity: 0;
+      transform: scale(0.86);
+      animation: popIn 520ms cubic-bezier(.22,.8,.16,1) forwards;
+      animation-delay: 150ms;
+    }
+
+    @keyframes popIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.86);
+      }
+      60% {
+        opacity: 1;
+        transform: scale(1.02);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .personality-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1.25rem;
+      border-radius: 50px;
+      font-size: 0.875rem;
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+      border: 3px solid;
+    }
+
+    .result-emoji {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+      display: block;
+      animation: bounceIn 600ms cubic-bezier(.68,-0.55,.27,1.55);
+      animation-delay: 350ms;
+      opacity: 0;
+      animation-fill-mode: forwards;
+    }
+
+    @keyframes bounceIn {
+      0% {
+        opacity: 0;
+        transform: scale(0) rotate(-180deg);
+      }
+      60% {
+        opacity: 1;
+        transform: scale(1.15) rotate(10deg);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) rotate(0);
+      }
+    }
+
+    .result-title {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: 0.75rem;
+      line-height: 1.2;
+    }
+
+    .result-tagline {
+      font-size: 1.125rem;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+      font-style: italic;
+    }
+
+    .result-description {
+      font-size: 1rem;
+      color: var(--text-medium);
+      line-height: 1.7;
+      margin-bottom: 2rem;
+      text-align: left;
+      padding: 1.25rem;
+      background: #f8fafc;
+      border-radius: 12px;
+      border-left: 4px solid;
+    }
+
+    .result-actions {
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    .result-btn {
+      flex: 1;
+      padding: 0.875rem;
+      border: none;
+      border-radius: 12px;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 200ms ease;
+      font-family: inherit;
+    }
+
+    .result-btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .result-btn-primary:hover {
+      background: #9b2c2c;
+      transform: translateY(-2px);
+    }
+
+    .confetti {
+      position: fixed;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 1001;
+    }
+
+    @media (max-width: 360px) {
+      .quiz-card {
+        padding: 1.5rem 1.125rem;
+      }
+      .question-text {
+        font-size: 1.125rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">Vasant Masala</div>
+      <h1 class="title">Spice Personality Quiz</h1>
+      <p class="subtitle">Answer 10 questions to find your spice match</p>
+    </header>
+
+    <main class="quiz-card">
+      <div id="quiz-container">
+        <div class="progress-section">
+          <div class="progress-text" id="progress-text">Question 1 of 10</div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+        </div>
+
+        <div class="question-container">
+          <div class="question-content" id="question-content">
+            <div class="question-label" id="question-label">Question 1</div>
+            <h2 class="question-text" id="question-text"></h2>
+            <div class="options-grid" id="options-grid"></div>
+          </div>
+        </div>
+
+        <div class="navigation">
+          <button class="nav-btn btn-secondary hidden" id="prev-btn">Previous</button>
+          <button class="nav-btn btn-primary" id="next-btn" disabled>Next</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        number: 1,
+        text: "Your ideal weekend vibe?",
+        options: [
+          { letter: "A", text: "Adventure & thrill" },
+          { letter: "B", text: "Peaceful me-time" },
+          { letter: "C", text: "Productive & organised" },
+          { letter: "D", text: "Family time & comfort" }
+        ]
+      },
+      {
+        number: 2,
+        text: "What is your Cheat Meal:",
+        options: [
+          { letter: "A", text: "Pani Puri" },
+          { letter: "B", text: "Pizza" },
+          { letter: "C", text: "Cheesecake / Gulab Jamun" },
+          { letter: "D", text: "Chole Bhature" }
+        ]
+      },
+      {
+        number: 3,
+        text: "Pick your dream travel mood:",
+        options: [
+          { letter: "A", text: "Mountains + adrenaline" },
+          { letter: "B", text: "Beach + silence" },
+          { letter: "C", text: "City exploration" },
+          { letter: "D", text: "Heritage destinations" }
+        ]
+      },
+      {
+        number: 4,
+        text: "What do people love MOST about you?",
+        options: [
+          { letter: "A", text: "Your bold, fiery vibe" },
+          { letter: "B", text: "Your calming presence" },
+          { letter: "C", text: "Your warm, positive energy" },
+          { letter: "D", text: "Your grounded nature" }
+        ]
+      },
+      {
+        number: 5,
+        text: "Pick a dream dinner you'd never say no to:",
+        options: [
+          { letter: "A", text: "Spicy ramen or loaded nachos" },
+          { letter: "B", text: "Comforting dal–rice thali" },
+          { letter: "C", text: "Light & healthy soup–salad combo" },
+          { letter: "D", text: "Hot phulka & sabzi — simple bliss" }
+        ]
+      },
+      {
+        number: 6,
+        text: "What type of person do you get attracted to the most?",
+        options: [
+          { letter: "A", text: "Bold, confident personalities" },
+          { letter: "B", text: "Calm & emotionally stable people" },
+          { letter: "C", text: "Talkative, fun, bubbly ones" },
+          { letter: "D", text: "Mature, sorted, practical ones" }
+        ]
+      },
+      {
+        number: 7,
+        text: "Which genre entertains you the MOST?",
+        options: [
+          { letter: "A", text: "Action / thriller" },
+          { letter: "B", text: "Romantic / soothing" },
+          { letter: "C", text: "Feel-good comedy" },
+          { letter: "D", text: "Psycho-thriller / documentaries" }
+        ]
+      },
+      {
+        number: 8,
+        text: "How do you usually react in stressful moments?",
+        options: [
+          { letter: "A", text: "Tackle it instantly" },
+          { letter: "B", text: "Step back, think, and breathe" },
+          { letter: "C", text: "Talk to someone to clear your head" },
+          { letter: "D", text: "Stay steady and move slowly" }
+        ]
+      },
+      {
+        number: 9,
+        text: "What do you usually watch while eating?",
+        options: [
+          { letter: "A", text: "YouTube vlogs / travel videos" },
+          { letter: "B", text: "Light romantic shows" },
+          { letter: "C", text: "Comedy sitcoms (F.R.I.E.N.D.S / Taarak Mehta)" },
+          { letter: "D", text: "True crime / documentaries" }
+        ]
+      },
+      {
+        number: 10,
+        text: "What's your cooking personality?",
+        options: [
+          { letter: "A", text: "\"Masala toh main badha hi deta/deti hoon!\"" },
+          { letter: "B", text: "Slow, mindful, soothing cooking" },
+          { letter: "C", text: "Perfectly measured & balanced" },
+          { letter: "D", text: "Traditional, homely, comforting dishes" }
+        ]
+      }
+    ];
+
+    const personalities = {
+      A: {
+        name: "Teekhi Mirchi",
+        emoji: "🌶️",
+        tagline: "Bold & Fiery",
+        description: "You're the spark that lights up every room! Adventurous, expressive, and high-energy—you bring intensity and excitement wherever you go. Just like red chilli, you have a fearless spirit that loves thrill and never shies away from challenges. People are drawn to your vibrant energy and bold presence!",
+        color: "#C53030",
+        bgClass: "result-bg-mirchi"
+      },
+      B: {
+        name: "Jeera",
+        emoji: "🌿",
+        tagline: "Calm & Grounded",
+        description: "You are the soothing presence that brings peace to chaos. Like cumin seeds tempering in hot oil, you have a grounding, calming effect on everyone around you. Your soft wisdom and gentle nature make you the person friends turn to for comfort and stability. You bring warmth and serenity to every situation.",
+        color: "#D29922",
+        bgClass: "result-bg-jeera"
+      },
+      C: {
+        name: "Haldi",
+        emoji: "✨",
+        tagline: "Positive & Healing",
+        description: "You're the golden ray of sunshine in everyone's life! Just like turmeric, you bring warmth, healing, and balance to every situation. Bright, balanced, and nurturing—you have a healing energy combined with practical optimism. Your thoughtful nature and positive outlook make you a natural problem-solver who brightens every space!",
+        color: "#F2A500",
+        bgClass: "result-bg-haldi"
+      },
+      D: {
+        name: "Dhaniya",
+        emoji: "🌱",
+        tagline: "Fresh & Friendly",
+        description: "You are the essence of home and wholesome comfort! Like fresh coriander that completes every dish, you're the final touch that brings everything together. Friendly, wholesome, and homely—you carry timeless values with grace. Your presence is comforting and familiar, making you the heart of every gathering and the keeper of beautiful memories!",
+        color: "#2F8F4E",
+        bgClass: "result-bg-dhaniya"
+      }
+    };
+
+    let currentQuestion = 0;
+    let answers = {};
+    let isAnimating = false;
+
+    const els = {
+      progressText: document.getElementById('progress-text'),
+      progressFill: document.getElementById('progress-fill'),
+      questionLabel: document.getElementById('question-label'),
+      questionText: document.getElementById('question-text'),
+      questionContent: document.getElementById('question-content'),
+      optionsGrid: document.getElementById('options-grid'),
+      prevBtn: document.getElementById('prev-btn'),
+      nextBtn: document.getElementById('next-btn'),
+      quizContainer: document.getElementById('quiz-container')
+    };
+
+    function renderQuestion(direction = 'none') {
+      const q = questions[currentQuestion];
+      
+      els.progressText.textContent = `Question ${currentQuestion + 1} of 10`;
+      els.progressFill.style.width = `${((currentQuestion + 1) / 10) * 100}%`;
+      els.progressFill.classList.add('animating');
+      setTimeout(() => els.progressFill.classList.remove('animating'), 700);
+
+      if (direction !== 'none') {
+        const outClass = direction === 'next' ? 'slide-out-left' : 'slide-out-right';
+        const inClass = direction === 'next' ? 'slide-in-right' : 'slide-in-left';
+        
+        els.questionContent.classList.add(outClass);
+        
+        setTimeout(() => {
+          updateQuestionContent(q);
+          els.questionContent.classList.remove(outClass);
+          els.questionContent.classList.add(inClass);
+          
+          setTimeout(() => {
+            els.questionContent.classList.remove(inClass);
+            isAnimating = false;
+          }, 320);
+        }, 320);
+      } else {
+        updateQuestionContent(q);
+        isAnimating = false;
+      }
+
+      els.prevBtn.classList.toggle('hidden', currentQuestion === 0);
+      els.nextBtn.textContent = currentQuestion === 9 ? 'See My Masala Personality' : 'Next';
+      els.nextBtn.disabled = answers[currentQuestion] === undefined;
+    }
+
+    function updateQuestionContent(q) {
+      els.questionLabel.textContent = `Question ${q.number}`;
+      els.questionText.textContent = q.text;
+
+      els.optionsGrid.innerHTML = '';
+      q.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.setAttribute('aria-pressed', answers[currentQuestion] === opt.letter ? 'true' : 'false');
+        
+        if (answers[currentQuestion] === opt.letter) {
+          btn.classList.add('selected');
+        }
+
+        btn.innerHTML = `
+          <span class="option-letter">${opt.letter}</span>
+          <span class="option-text">${opt.text}</span>
+        `;
+        
+        btn.addEventListener('click', () => selectOption(opt.letter));
+        els.optionsGrid.appendChild(btn);
+      });
+    }
+
+    function selectOption(letter) {
+      answers[currentQuestion] = letter;
+      renderQuestion('none');
+    }
+
+    function nextQuestion() {
+      if (isAnimating || answers[currentQuestion] === undefined) return;
+      
+      isAnimating = true;
+      if (currentQuestion < 9) {
+        currentQuestion++;
+        renderQuestion('next');
+      } else {
+        showResult();
+      }
+    }
+
+    function prevQuestion() {
+      if (isAnimating || currentQuestion === 0) return;
+      
+      isAnimating = true;
+      currentQuestion--;
+      renderQuestion('prev');
+    }
+
+    function calculateResult() {
+      const counts = { A: 0, B: 0, C: 0, D: 0 };
+      Object.values(answers).forEach(answer => counts[answer]++);
+
+      const maxCount = Math.max(...Object.values(counts));
+      for (const letter of ['A', 'B', 'C', 'D']) {
+        if (counts[letter] === maxCount) {
+          return letter;
+        }
+      }
+      return 'A';
+    }
+
+    function createConfetti(color) {
+      const confetti = document.createElement('div');
+      confetti.className = 'confetti';
+      confetti.style.background = color;
+      confetti.style.left = Math.random() * 100 + 'vw';
+      confetti.style.top = Math.random() * 50 + 'vh';
+      
+      const duration = 900 + Math.random() * 300;
+      const translateX = (Math.random() - 0.5) * 200;
+      const translateY = Math.random() * 100 + 50;
+      const rotate = Math.random() * 720;
+      
+      confetti.animate([
+        {
+          opacity: 1,
+          transform: `translate(0, 0) rotate(0deg)`
+        },
+        {
+          opacity: 0,
+          transform: `translate(${translateX}px, ${translateY}vh) rotate(${rotate}deg)`
+        }
+      ], {
+        duration: duration,
+        easing: 'ease-out'
+      });
+      
+      document.body.appendChild(confetti);
+      setTimeout(() => confetti.remove(), duration);
+    }
+
+    function showResult() {
+      const result = calculateResult();
+      const personality = personalities[result];
+      
+      // Change body background
+      document.body.classList.add(personality.bgClass);
+      
+      // Create confetti
+      const colors = [personality.color, '#F2A500', '#D29922', '#2F8F4E'];
+      for (let i = 0; i < 20; i++) {
+        setTimeout(() => {
+          createConfetti(colors[Math.floor(Math.random() * colors.length)]);
+        }, i * 50);
+      }
+      
+      // Create result overlay
+      const overlay = document.createElement('div');
+      overlay.className = 'result-overlay';
+      overlay.innerHTML = `
+        <div class="result-card">
+          <div class="personality-badge" style="color: ${personality.color}; border-color: ${personality.color};">
+            ${personality.emoji} ${personality.name}
+          </div>
+          <span class="result-emoji">${personality.emoji}</span>
+          <h2 class="result-title">You are: ${personality.name}!</h2>
+          <p class="result-tagline" style="color: ${personality.color};">${personality.tagline}</p>
+          <div class="result-description" style="border-left-color: ${personality.color};">${personality.description}</div>
+          <div class="result-actions">
+            <button class="result-btn result-btn-primary" id="retake-btn">Retake Quiz</button>
+          </div>
+        </div>
+      `;
+      
+      document.body.appendChild(overlay);
+      
+      document.getElementById('retake-btn').addEventListener('click', () => {
+        document.body.classList.remove('result-bg-mirchi', 'result-bg-jeera', 'result-bg-haldi', 'result-bg-dhaniya');
+        overlay.remove();
+        currentQuestion = 0;
+        answers = {};
+        renderQuestion('none');
+      });
+    }
+
+    els.nextBtn.addEventListener('click', nextQuestion);
+    els.prevBtn.addEventListener('click', prevQuestion);
+
+    renderQuestion('none');
+  </script>
+</body>
+</html>
